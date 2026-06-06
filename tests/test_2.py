@@ -1,17 +1,16 @@
-from time import sleep
-from PIL import Image
+import pytest
 
-from selenium.webdriver.common.by import By
+from pages.ProductsPage import ProductsPage
 
 
 class Test2:
 
-    def test_efetuar_login(self, open_browser):
-        self.driver = open_browser
-        self.driver.find_element(By.CSS_SELECTOR, '#user-name').send_keys('standard_user')
-        self.driver.find_element(By.CSS_SELECTOR, '[name="password"]').send_keys('secret_sauce')
-        self.driver.find_element(By.CSS_SELECTOR, '#login-button').click()
+    @pytest.mark.parametrize('all_browser', ['chrome', 'safari', 'firefox', 'edge'])
+    def test_efetuar_login(self, run_all_browser):
+        login_page = run_all_browser
+        login_page.efetuar_login()
 
-        assert self.driver.current_url == 'https://www.saucedemo.com/inventory.html', 'URL da página de produtos inválida!'
-        assert self.driver.find_element(By.CSS_SELECTOR, '.title').text == 'Products', 'Título da página de produtos inválido!'
-        assert self.driver.find_element(By.CSS_SELECTOR, '.inventory_list').is_displayed(), 'Lista de produtos não encontrada!'
+        products_page = ProductsPage(driver=login_page.driver)
+        assert products_page.is_url_products(), 'URL da página de produtos inválida!'
+        assert products_page.has_products_title(), 'Título da página de produtos inválido!'
+        assert products_page.has_products_list(), 'Lista de produtos não encontrada!'

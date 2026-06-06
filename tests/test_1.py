@@ -1,15 +1,11 @@
-from selenium.webdriver.common.by import By
-
-from tests.conftest import url_saucedemo
+import pytest
 
 
 class Test1:
 
-    def test_click_login(self, open_browser):
-        self.driver = open_browser
-        self.driver.find_element(By.CSS_SELECTOR, '#login-button').click()
-
-        assert self.driver.current_url == url_saucedemo, 'Página requerida não encontrada!'
-
-        error_message = self.driver.find_element(By.CSS_SELECTOR, '.error-message-container').text
-        assert error_message == 'Epic sadface: Username is required', 'Mensagem de erro inválida!'
+    @pytest.mark.parametrize('all_browser', ['chrome', 'safari', 'firefox', 'edge'])
+    def test_click_login(self, run_all_browser):
+        login_page = run_all_browser
+        login_page.click_login_button()
+        assert login_page.is_url_login(), 'Página requerida não encontrada!'
+        assert login_page.has_username_error_message(), 'Mensagem de erro inválida!'
